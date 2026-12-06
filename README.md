@@ -1,5 +1,7 @@
 # risk-lab
 
+All positions and market data are synthetic, except FX spot from the Fed H.10 release. Not affiliated with any employer.
+
 ## About
 
 A learning lab for financial risk methods, built step by step in Python
