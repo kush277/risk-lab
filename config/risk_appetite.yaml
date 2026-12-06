@@ -1,0 +1,35 @@
+# Risk appetite and limit framework. Values are TBD until R1-R2 produce the
+# measures (PV01, VaR) that the limits are set against.
+source: SYNTHETIC
+appetite_statement: >
+  The bank accepts market risk in its trading and AFS books only to support
+  client business and liquidity management, within limits approved by the
+  Board, and will not let a severe but plausible stress loss exceed TBD% of
+  Tier 1 capital.
+
+tiers:
+  tier_1:
+    description: Board-level appetite for the whole bank
+    approved_by: Board of Directors
+    monitored_by: Risk Management Committee of the Board (RMCB)
+    limits:
+      - {measure: total_var_99_1d, unit: INR crore, value: TBD, owner: Chief Risk Officer}
+      - {measure: stress_loss, unit: INR crore, value: TBD, owner: Chief Risk Officer}
+  tier_2:
+    description: Treasury and desk limits
+    approved_by: ALCO
+    monitored_by: Market Risk (2nd line)
+    limits:
+      - {scope: Treasury, measure: var_99_1d, unit: INR crore, value: TBD, owner: Head of Treasury}
+      - {scope: Rates,  measure: pv01, unit: INR crore per bp, value: TBD, owner: Head of Rates}
+      - {scope: Credit, measure: cs01, unit: INR crore per bp, value: TBD, owner: Head of Credit Trading}
+      - {scope: FX,     measure: net_open_position, unit: USD million, value: TBD, owner: Head of FX}
+      - {scope: Equity, measure: gross_position, unit: INR crore, value: TBD, owner: Head of Equity}
+  tier_3:
+    description: Book-level and management action triggers
+    approved_by: Chief Risk Officer
+    monitored_by: Market Risk (2nd line)
+    limits:
+      - {scope: each book, measure: stop_loss_monthly, unit: INR crore, value: TBD, owner: Desk head}
+      - {scope: each book, measure: pv01_or_delta, unit: INR crore per bp, value: TBD, owner: Desk head}
+      - {scope: each issuer, measure: issuer_exposure, unit: INR crore, value: TBD, owner: Head of Credit Trading}

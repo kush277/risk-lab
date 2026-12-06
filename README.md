@@ -10,7 +10,7 @@ to be read and re-run, with plain-language explanations alongside the code.
 
 | Module | Topic | Status |
 |--------|-------|--------|
-| R0 | TBD | planned |
+| R0 | [Synthetic trading book and market value by desk](risklab/r0/README.md) | done |
 | R1 | TBD | planned |
 | R2 | TBD | planned |
 | R3 | TBD | planned |
@@ -28,9 +28,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Then run a module's script from the repo root, e.g.
-`python fx_var_demo.py <path-to-daily.csv>` (the demo needs the public FX CSV).
-See each module's README for its exact command.
+Then run a module from the repo root, e.g. `python -m risklab r0`, and the
+tests with `python -m pytest`. See each module's README for its exact command.
+
+The standalone demo `fx_var_demo.py <path-to-daily.csv>` needs the full public
+FX CSV.
 
 ## Data
 
@@ -39,9 +41,11 @@ Synthetic or public data only.
 - **Synthetic:** generated in code, with fixed random seeds where results need
   to be reproducible.
 - **Public:** openly published datasets, with the source named in the script
-  and the module README. Public data files are not committed; scripts take the
-  file path as an argument. For example, `fx_var_demo.py` reads the Federal
-  Reserve H.10 daily FX rates.
+  and the module README. Small trimmed snapshots that modules need to run
+  offline are committed under `data/public/`, with source, download date and
+  checksum in `data/public/SOURCE.md` (e.g. the Federal Reserve H.10 FX rates
+  used by R0). Larger raw files are not committed; scripts take the path as
+  an argument (e.g. `fx_var_demo.py`).
 - **Positions and portfolios** are always made up, never real.
 
 No private or proprietary data is used or stored. `data/private/` and `.env`

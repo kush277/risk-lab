@@ -1,0 +1,8 @@
+# Run settings shared by every module. Change these only on purpose:
+# the same values always give the same output.
+as_of_date: 2026-11-23        # last date in the H.10 snapshot with both INR and EUR
+seed: 2026                    # random seed for all synthetic positions and prices
+fx_snapshot: data/public/h10_fx_2026-11-23.csv
+fx_snapshot_sha256: f546721d1f1d4d34c509a03dadaee39d085e71a3869d724df0d8642d45ecda88
+reporting_currency: INR
+crore: 10000000               # 1 crore = 10^7
