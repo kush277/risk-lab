@@ -1,6 +1,9 @@
 # Organisation tree: bank > Treasury > desk > book.
 # Every book used in data/positions.csv must appear here.
 # Each book holds one accounting category only; the loader checks this.
+# Categories follow RBI's investment portfolio directions: HTM, AFS and FVTPL,
+# with Held for Trading (HFT) a sub-category of FVTPL. This trading book uses
+# AFS and FVTPL_HFT; HTM (held to maturity, banking book) is out of scope.
 bank:
   name: Synthetic Bank Ltd
   source: SYNTHETIC
@@ -9,17 +12,17 @@ bank:
     desks:
       Rates:
         books:
-          RATES_GSEC_HFT:  {accounting_category: HFT}
+          RATES_GSEC_HFT:  {accounting_category: FVTPL_HFT}
           RATES_GSEC_AFS:  {accounting_category: AFS}
-          RATES_TBILL_HFT: {accounting_category: HFT}
+          RATES_TBILL_HFT: {accounting_category: FVTPL_HFT}
       Credit:
         books:
-          CREDIT_CORP_HFT: {accounting_category: HFT}
+          CREDIT_CORP_HFT: {accounting_category: FVTPL_HFT}
           CREDIT_CORP_AFS: {accounting_category: AFS}
       FX:
         books:
-          FX_SPOT_HFT:     {accounting_category: HFT}
+          FX_SPOT_HFT:     {accounting_category: FVTPL_HFT}
       Equity:
         books:
-          EQ_CASH_HFT:     {accounting_category: HFT}
+          EQ_CASH_HFT:     {accounting_category: FVTPL_HFT}
           EQ_CASH_AFS:     {accounting_category: AFS}

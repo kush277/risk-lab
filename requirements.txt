@@ -1,6 +1,8 @@
-numpy
-pandas
-scipy
-matplotlib
-pyyaml
-pytest
+# Exact versions the tests pass with (Python 3.12 or newer).
+# Pinned so a rerun next month gives the same numbers. Change on purpose only.
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+matplotlib==3.11.2
+PyYAML==6.0.3
+pytest==9.1.1

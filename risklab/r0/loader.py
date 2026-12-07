@@ -20,6 +20,8 @@ POSITION_COLUMNS = ["trade_id", "desk", "book", "instrument_type", "instrument_i
 DESKS = ["Rates", "Credit", "FX", "Equity"]
 INSTRUMENT_TYPES = {"GSEC", "TBILL", "CORP_BOND", "FX_SPOT", "EQUITY"}
 BOND_TYPES = {"GSEC", "TBILL", "CORP_BOND"}
+# RBI categories used in this trading book (HFT is a sub-category of FVTPL).
+ACCOUNTING_CATEGORIES = {"AFS", "FVTPL_HFT"}
 # H.10 series name for each currency (both quoted as units per 1 USD).
 H10_SERIES = {"USD": "India", "EUR": "Euro"}
 
@@ -147,8 +149,9 @@ def load_book(positions_path: Path | None = None,
             if r["accounting_category"] != book_cat:
                 errors.append(f"{where}: accounting_category {r['accounting_category']!r} does not match "
                               f"book {r['book']} ({book_cat})")
-        if r["accounting_category"] not in {"HFT", "AFS"}:
-            errors.append(f"{where}: accounting_category must be HFT or AFS, got {r['accounting_category']!r}")
+        if r["accounting_category"] not in ACCOUNTING_CATEGORIES:
+            errors.append(f"{where}: accounting_category must be one of {sorted(ACCOUNTING_CATEGORIES)}, "
+                          f"got {r['accounting_category']!r}")
 
         if r["source"] != "SYNTHETIC":
             errors.append(f"{where}: source must be SYNTHETIC, got {r['source']!r}")

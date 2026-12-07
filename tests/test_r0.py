@@ -89,7 +89,7 @@ def test_ac2_positions_file_spec(positions):
                 "notional", "quantity", "accounting_category", "source"]:
         assert col in positions.columns
     assert positions["trade_id"].is_unique
-    assert set(positions["accounting_category"]) <= {"HFT", "AFS"}
+    assert set(positions["accounting_category"]) <= {"FVTPL_HFT", "AFS"}
     assert (positions["source"] == "SYNTHETIC").all()
 
 
