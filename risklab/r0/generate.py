@@ -53,6 +53,9 @@ CORPS = [
 EQUITIES = ["EQ_BANK_01", "EQ_IT_01", "EQ_FMCG_01", "EQ_AUTO_01", "EQ_PHARMA_01", "EQ_ENERGY_01"]
 FX = ["USD", "EUR"]
 
+# Book name suffix -> RBI accounting category (HFT is a sub-category of FVTPL).
+CATEGORY_BY_SUFFIX = {"HFT": "FVTPL_HFT", "AFS": "AFS"}
+
 # ---- synthetic G-sec curve (Nelson-Siegel), yields in percent ----
 NS_BETA0, NS_BETA1, NS_BETA2, NS_TAU = 7.20, -1.00, 0.20, 2.0
 YIELD_WOBBLE_BP = 3.0                       # std dev of per-bond noise around the curve
@@ -130,7 +133,7 @@ def build(seed: int, as_of: date) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFr
     pos = []
 
     def add(desk, book, typ, iid, ccy, notional=None, quantity=None):
-        cat = book.rsplit("_", 1)[1]
+        cat = CATEGORY_BY_SUFFIX[book.rsplit("_", 1)[1]]
         trade_date = as_of - timedelta(days=int(rng.integers(1, 180)))
         pos.append(dict(trade_id=f"T{len(pos) + 1:04d}", desk=desk, book=book, instrument_type=typ,
                         instrument_id=iid, currency=ccy,

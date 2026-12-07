@@ -24,6 +24,9 @@ Each module will have its own folder and its own README.
 
 ## How to run
 
+Needs Python 3.12 or newer (`python3 --version`). Library versions are
+pinned in `requirements.txt`.
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -33,8 +36,8 @@ pip install -r requirements.txt
 Then run a module from the repo root, e.g. `python -m risklab r0`, and the
 tests with `python -m pytest`. See each module's README for its exact command.
 
-The standalone demo `fx_var_demo.py <path-to-daily.csv>` needs the full public
-FX CSV.
+The standalone demo `sandbox/fx_var_demo.py <path-to-daily.csv>` needs the
+full public FX CSV. R2 will reuse its VaR code.
 
 ## R0: Synthetic trading book and market value by desk
 
@@ -128,8 +131,9 @@ Bonds at full (dirty) price; FX = INR value of the currency amount; shorts are n
   holidays. There is no T+1 settlement.
 - **Leap years:** corporate coupons are a fixed amount each year, with no
   adjustment for 366-day years.
-- **Accounting categories:** follow the ticket's HFT/AFS. RBI's 2023 framework
-  (from April 2024) uses HTM/AFS/FVTPL, with HFT as part of FVTPL.
+- **Accounting categories:** follow RBI's investment portfolio directions
+  (HTM, AFS and FVTPL, with HFT a sub-category of FVTPL). The book uses `AFS`
+  and `FVTPL_HFT`; HTM is out of scope.
 - **Simple products only:** fixed-coupon bonds, T-bills, FX spot and cash
   equities. No swaps, forwards or options yet.
 - **No risk measures yet:** R0 measures value only. Sensitivities, limits and
@@ -146,7 +150,7 @@ Synthetic or public data only.
   offline are committed under `data/public/`, with source, download date and
   checksum in `data/public/SOURCE.md` (e.g. the Federal Reserve H.10 FX rates
   used by R0). Larger raw files are not committed; scripts take the path as
-  an argument (e.g. `fx_var_demo.py`).
+  an argument (e.g. `sandbox/fx_var_demo.py`).
 - **Positions and portfolios** are always made up, never real.
 
 No private or proprietary data is used or stored. `data/private/` and `.env`

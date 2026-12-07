@@ -106,11 +106,12 @@ coupon rate × year fraction since the last coupon. Clean = full − accrued.
 - Security names (`GS_2033_718`, `CB_NBFC_2030_825`, `EQ_BANK_01`, ...) are
   made up; terms are realistic but no real holding is implied.
 - Sizes are drawn by the seed around the sizing guide: Rates long face
-  ₹4,005 cr plus a ₹140 cr short in GS_2033 (HFT), Credit ₹1,500 cr face,
+  ₹4,005 cr plus a ₹140 cr short in GS_2033 (FVTPL_HFT), Credit ₹1,500 cr face,
   Equity about ₹400 cr of value in lots of 100 shares.
-- Each book holds one accounting category (HFT or AFS); the loader checks it.
-  HFT/AFS follows the ticket. Under RBI's 2023 investment framework (from
-  April 2024) the categories are HTM/AFS/FVTPL, with HFT a part of FVTPL.
+- Each book holds one accounting category; the loader checks it. Categories
+  follow RBI's investment portfolio directions: HTM, AFS and FVTPL, with Held
+  for Trading (HFT) a sub-category of FVTPL. This book uses `AFS` and
+  `FVTPL_HFT`; HTM (banking book) is out of scope. Changed from HFT/AFS in R0.1.
 
 ## Checks the loader makes
 
