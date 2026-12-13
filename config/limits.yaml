@@ -1,0 +1,51 @@
+# Tier 2 and Tier 3 market risk limits, approved by the PO for R1 (tickets/R1.md).
+# SYNTHETIC: values are set against the synthetic book, not a real bank.
+#
+# Every row needs: id, tier, scope, measure, unit, value, owner, approved_by.
+# The loader stops the run, naming the row, if a field is missing, the measure
+# is unknown, the unit does not match the measure, the scope is not understood,
+# or the value is not above zero.
+#
+# Scope keys (combine as shown):
+#   desk: <desk>                    whole desk
+#   desk: Rates, bucket: <bucket>   one PV01 bucket (0-1Y, 1-5Y, 5-10Y, 10Y+)
+#   book: <book>                    one book
+#   desk: Credit, rating: <rating>  all corporate bonds of one rating
+#   currency: <ccy>                 one currency
+#   desk: <desk>, each: issuer|stock   every issuer (or stock) checked on its own;
+#                                      add rating: <rating> to limit to one rating
+#
+# Usage = |today's measure| / limit. Green below 85%, amber 85% to 100%, red above 100%.
+# Sub-limits can add up to more than their parent limit on purpose: they won't all be full at once.
+# The same method and vertex mapping are used for the limit and the measure.
+source: SYNTHETIC
+limits:
+  # ---- Tier 2: desk limits (ALCO) ----
+  - {id: L2-RATES,  tier: 2, scope: {desk: Rates},  measure: pv01,              unit: INR lakh per bp, value: 250, owner: Head of Rates,          approved_by: ALCO}
+  - {id: L2-CREDIT, tier: 2, scope: {desk: Credit}, measure: cs01,              unit: INR lakh per bp, value: 70,  owner: Head of Credit Trading, approved_by: ALCO}
+  - {id: L2-FX,     tier: 2, scope: {desk: FX},     measure: net_open_position, unit: USD million,     value: 250, owner: Head of FX,             approved_by: ALCO}
+  - {id: L2-EQ,     tier: 2, scope: {desk: Equity}, measure: gross_position,    unit: INR crore,       value: 500, owner: Head of Equity,         approved_by: ALCO}
+
+  # ---- Tier 3: bucket, book, rating, issuer, currency and stock limits (CRO) ----
+  - {id: L3-R-B1,  tier: 3, scope: {desk: Rates, bucket: 0-1Y},  measure: pv01, unit: INR lakh per bp, value: 20,  owner: Head of Rates, approved_by: CRO}
+  - {id: L3-R-B2,  tier: 3, scope: {desk: Rates, bucket: 1-5Y},  measure: pv01, unit: INR lakh per bp, value: 75,  owner: Head of Rates, approved_by: CRO}
+  - {id: L3-R-B3,  tier: 3, scope: {desk: Rates, bucket: 5-10Y}, measure: pv01, unit: INR lakh per bp, value: 70,  owner: Head of Rates, approved_by: CRO}
+  - {id: L3-R-B4,  tier: 3, scope: {desk: Rates, bucket: 10Y+},  measure: pv01, unit: INR lakh per bp, value: 90,  owner: Head of Rates, approved_by: CRO}
+  - {id: L3-R-AFS, tier: 3, scope: {book: RATES_GSEC_AFS},       measure: pv01, unit: INR lakh per bp, value: 130, owner: Head of Rates, approved_by: CRO}
+  - {id: L3-R-HFT, tier: 3, scope: {book: RATES_GSEC_HFT},       measure: pv01, unit: INR lakh per bp, value: 120, owner: Head of Rates, approved_by: CRO}
+  - {id: L3-R-TB,  tier: 3, scope: {book: RATES_TBILL_HFT},      measure: pv01, unit: INR lakh per bp, value: 10,  owner: Head of Rates, approved_by: CRO}
+
+  - {id: L3-C-AA,      tier: 3, scope: {desk: Credit, rating: AA},               measure: cs01,            unit: INR lakh per bp, value: 45,  owner: Head of Credit Trading, approved_by: CRO}
+  - {id: L3-C-AAA,     tier: 3, scope: {desk: Credit, rating: AAA},              measure: cs01,            unit: INR lakh per bp, value: 30,  owner: Head of Credit Trading, approved_by: CRO}
+  - {id: L3-C-HFT,     tier: 3, scope: {book: CREDIT_CORP_HFT},                  measure: cs01,            unit: INR lakh per bp, value: 40,  owner: Head of Credit Trading, approved_by: CRO}
+  - {id: L3-C-AFS,     tier: 3, scope: {book: CREDIT_CORP_AFS},                  measure: cs01,            unit: INR lakh per bp, value: 30,  owner: Head of Credit Trading, approved_by: CRO}
+  - {id: L3-C-ISS,     tier: 3, scope: {desk: Credit, each: issuer},             measure: cs01,            unit: INR lakh per bp, value: 15,  owner: Head of Credit Trading, approved_by: CRO}
+  - {id: L3-C-EXP-AA,  tier: 3, scope: {desk: Credit, each: issuer, rating: AA},  measure: issuer_exposure, unit: INR crore,       value: 400, owner: Head of Credit Trading, approved_by: CRO}
+  - {id: L3-C-EXP-AAA, tier: 3, scope: {desk: Credit, each: issuer, rating: AAA}, measure: issuer_exposure, unit: INR crore,       value: 500, owner: Head of Credit Trading, approved_by: CRO}
+
+  - {id: L3-FX-USD, tier: 3, scope: {currency: USD}, measure: fx_delta, unit: INR crore per 1%, value: 18, owner: Head of FX, approved_by: CRO}
+  - {id: L3-FX-EUR, tier: 3, scope: {currency: EUR}, measure: fx_delta, unit: INR crore per 1%, value: 6,  owner: Head of FX, approved_by: CRO}
+
+  - {id: L3-EQ-HFT, tier: 3, scope: {book: EQ_CASH_HFT},         measure: equity_delta, unit: INR crore per 1%, value: 4,   owner: Head of Equity, approved_by: CRO}
+  - {id: L3-EQ-AFS, tier: 3, scope: {book: EQ_CASH_AFS},         measure: equity_delta, unit: INR crore per 1%, value: 1.5, owner: Head of Equity, approved_by: CRO}
+  - {id: L3-EQ-1,   tier: 3, scope: {desk: Equity, each: stock}, measure: market_value, unit: INR crore,        value: 125, owner: Head of Equity, approved_by: CRO}

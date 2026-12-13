@@ -34,7 +34,7 @@ python -m risklab.r0.generate
 |---|---|---|
 | `config/run.yaml` | As-of date, seed, FX snapshot file and its checksum | — |
 | `config/hierarchy.yaml` | Bank > Treasury > desk > book, with each book's accounting category | SYNTHETIC |
-| `config/risk_appetite.yaml` | Appetite statement and Tier 1-3 limits with owners (values TBD) | SYNTHETIC |
+| `config/risk_appetite.yaml` | Appetite statement and Tier 1-3 limits with owners (Tier 2-3 values set in R1's `config/limits.yaml`; Tier 1 TBD) | SYNTHETIC |
 | `data/positions.csv` | 25 trades across Rates, Credit, FX, Equity | SYNTHETIC |
 | `data/synthetic/instruments.csv` | Coupon, maturity, frequency, day count, rating per security | SYNTHETIC |
 | `data/synthetic/market_data.csv` | Bond yields and equity prices for the as-of date | SYNTHETIC |

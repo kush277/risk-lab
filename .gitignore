@@ -4,6 +4,8 @@
 .env.*
 !.env.example
 data/private/
+# run outputs (e.g. R1 breach_log.csv), regenerated each run
+output/
 
 # --- Python ---
 __pycache__/
