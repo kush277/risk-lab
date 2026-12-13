@@ -13,7 +13,7 @@ to be read and re-run, with plain-language explanations alongside the code.
 | Module | Topic | Status |
 |--------|-------|--------|
 | R0 | [Synthetic trading book and market value by desk](risklab/r0/README.md) | done |
-| R1 | TBD | planned |
+| R1 | [Sensitivities and limits](risklab/r1/README.md) | done |
 | R2 | TBD | planned |
 | R3 | TBD | planned |
 | R4 | TBD | planned |

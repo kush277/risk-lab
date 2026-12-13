@@ -1,6 +1,6 @@
 """Command-line entry point:  python -m risklab <module>
 
-Modules available: r0
+Modules available: r0, r1
 """
 from __future__ import annotations
 
@@ -16,6 +16,9 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "r0":
         from risklab.r0.report import main as r0_main
         return r0_main(rest)
+    if cmd == "r1":
+        from risklab.r1.report import main as r1_main
+        return r1_main(rest)
     print(f"Unknown module {argv[0]!r}. {__doc__.strip()}", file=sys.stderr)
     return 2
 
