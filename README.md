@@ -15,6 +15,7 @@ to be read and re-run, with plain-language explanations alongside the code.
 | R0 | [Synthetic trading book and market value by desk](risklab/r0/README.md) | done |
 | R1 | [Sensitivities and limits](risklab/r1/README.md) | done |
 | R2 | [Value at Risk, Expected Shortfall and Stressed VaR](risklab/r2/README.md) | done |
+| R2.1 | [Dashboard export](risklab/dashboard/README.md) | done |
 | R3 | TBD | planned |
 | R4 | TBD | planned |
 | R5 | TBD | planned |
@@ -35,6 +36,10 @@ pip install -r requirements.txt
 
 Then run a module from the repo root, e.g. `python -m risklab r0`, and the
 tests with `python -m pytest`. See each module's README for its exact command.
+
+`python -m risklab dashboard` writes the data files for the Treasury market
+risk dashboard from the latest R1 and R2 results (see
+[risklab/dashboard/README.md](risklab/dashboard/README.md)).
 
 The standalone demo `sandbox/fx_var_demo.py <path-to-daily.csv>` needs the
 full public FX CSV. No module depends on it.
