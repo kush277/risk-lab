@@ -31,11 +31,14 @@ MEASURE_UNITS = {
     "fx_delta": "INR crore per 1%",
     "equity_delta": "INR crore per 1%",
     "market_value": "INR crore",
+    "var_99_1d": "INR crore",
 }
+VAR_MEASURES = {"var_99_1d"}      # scored and logged by R2; every other measure belongs to R1
 MEASURE_LABELS = {
     "pv01": "PV01", "cs01": "CS01", "net_open_position": "Net open position",
     "gross_position": "Gross position", "issuer_exposure": "Issuer exposure (MV)",
     "fx_delta": "FX delta", "equity_delta": "Equity delta", "market_value": "Market value",
+    "var_99_1d": "1-day 99% VaR",
 }
 # measure -> the scope shapes it can be measured on (sets of scope keys)
 ALLOWED_SCOPES = {
@@ -47,6 +50,7 @@ ALLOWED_SCOPES = {
     "fx_delta": [{"currency"}],
     "equity_delta": [{"desk"}, {"book"}],
     "market_value": [{"desk", "each"}],
+    "var_99_1d": [{"firm"}, {"desk"}],
 }
 EACH_FOR_MEASURE = {"cs01": "issuer", "issuer_exposure": "issuer", "market_value": "stock"}
 
@@ -121,6 +125,8 @@ def _check_row(i: int, row, books: set[str], seen: set[str]) -> list[str]:
     if measure and set(scope) not in ALLOWED_SCOPES[measure]:
         shapes = " or ".join("{" + ", ".join(sorted(s)) + "}" for s in ALLOWED_SCOPES[measure])
         errs.append(f"{name}: scope keys {sorted(scope)} not allowed for {measure} (use {shapes})")
+    if "firm" in scope and scope["firm"] != "Treasury":
+        errs.append(f"{name}: firm scope must be {{firm: Treasury}}, got {scope['firm']!r}")
     if "desk" in scope and scope["desk"] not in DESKS:
         errs.append(f"{name}: unknown desk {scope['desk']!r}")
     if "book" in scope and scope["book"] not in books:
@@ -132,7 +138,50 @@ def _check_row(i: int, row, books: set[str], seen: set[str]) -> list[str]:
     return errs
 
 
+def _check_var_limits(limits: list[Limit]) -> list[str]:
+    """VaR limits must be complete, follow the appetite statement, and the desk
+    limits may add up to no more than 150% of the firm limit."""
+    appetite = load_yaml("config/risk_appetite.yaml")
+    rule, capital = appetite["var_appetite"], appetite["tier_1_capital"]["value"]
+    var = [x for x in limits if x.measure == "var_99_1d"]
+    firm, desks = [x for x in var if "firm" in x.scope], [x for x in var if "desk" in x.scope]
+    errs = []
+    if len(firm) != 1:
+        errs.append(f"config/limits.yaml: expected one var_99_1d row for the firm (Treasury), found {len(firm)}")
+    for desk in DESKS:
+        n = sum(x.scope["desk"] == desk for x in desks)
+        if n != 1:
+            errs.append(f"config/limits.yaml: expected one var_99_1d row for desk {desk}, found {n}")
+    if errs:
+        return errs
+    pct = rule["max_pct_of_tier_1"]
+    from_appetite = pct / 100.0 * capital
+    if abs(firm[0].value - from_appetite) > 1e-9:
+        errs.append(f"config/limits.yaml {firm[0].id}: limit {firm[0].value:g} does not match the appetite rule, "
+                    f"{pct}% of Tier 1 capital INR {capital:,} cr = {from_appetite:g}")
+    total, cap_pct = sum(x.value for x in desks), rule["desk_limits_max_pct_of_firm"]
+    cap = cap_pct / 100.0 * firm[0].value
+    if total > cap + 1e-9:
+        errs.append(f"config/limits.yaml {', '.join(x.id for x in desks)}: desk VaR limits add up to {total:g}, "
+                    f"more than {cap_pct}% of {firm[0].id} ({cap:g})")
+    return errs
+
+
 def load_limits(path: Path | None = None) -> list[Limit]:
+    """R1's sensitivity limits. The whole file is checked, VaR rows included."""
+    return [x for x in load_all_limits(path) if x.measure not in VAR_MEASURES]
+
+
+def load_var_limits(path: Path | None = None) -> list[Limit]:
+    """R2's VaR limits. These must be complete and within the appetite."""
+    limits = load_all_limits(path)
+    errors = _check_var_limits(limits)
+    if errors:
+        raise LimitsConfigError("VaR limits failed checks; no limit report was produced.\n  " + "\n  ".join(errors))
+    return [x for x in limits if x.measure in VAR_MEASURES]
+
+
+def load_all_limits(path: Path | None = None) -> list[Limit]:
     """Read and check limits.yaml. Any bad row stops the run, naming the row."""
     path = path or ROOT / "config" / "limits.yaml"
     if not path.exists():
@@ -161,6 +210,8 @@ def _short_issuer(name: str) -> str:
 
 def scope_label(limit: Limit) -> str:
     s = limit.scope
+    if "firm" in s:
+        return f"Firm ({s['firm']})"
     if "each" in s:
         base = f"Each {s['each']}" if "rating" not in s else f"Each {s['rating']} {s['each']}"
         return base

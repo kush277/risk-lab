@@ -1,0 +1,64 @@
+# Settings for R2 (VaR, ES, SVaR). Ticket: tickets/R2.md.
+# SYNTHETIC: every volatility and correlation here is an assumption, not market data.
+# The as-of date and the seed come from config/run.yaml.
+source: SYNTHETIC
+window_days: 250              # business days (Mon-Fri) ending on the as-of date
+
+files:
+  normal: data/synthetic/rf_history_normal.csv
+  stress: data/synthetic/rf_history_stress.csv
+
+# The 20 risk factors.
+#   shock:   bp  = absolute change in basis points; pct = relative change in percent
+#   vol:     daily volatility, in the shock's unit
+#   lh_days: liquidity horizon in days (carried for R6, not used in 1-day VaR)
+#   years:   curve position (G-sec vertices only)
+factors:
+  - {name: GSEC_3M,      group: gsec,   shock: bp,  vol: 3.0,  lh_days: 10, source: SYNTHETIC, years: 0.25}
+  - {name: GSEC_6M,      group: gsec,   shock: bp,  vol: 3.0,  lh_days: 10, source: SYNTHETIC, years: 0.5}
+  - {name: GSEC_1Y,      group: gsec,   shock: bp,  vol: 3.0,  lh_days: 10, source: SYNTHETIC, years: 1}
+  - {name: GSEC_2Y,      group: gsec,   shock: bp,  vol: 3.5,  lh_days: 10, source: SYNTHETIC, years: 2}
+  - {name: GSEC_3Y,      group: gsec,   shock: bp,  vol: 3.5,  lh_days: 10, source: SYNTHETIC, years: 3}
+  - {name: GSEC_5Y,      group: gsec,   shock: bp,  vol: 3.5,  lh_days: 10, source: SYNTHETIC, years: 5}
+  - {name: GSEC_10Y,     group: gsec,   shock: bp,  vol: 4.0,  lh_days: 10, source: SYNTHETIC, years: 10}
+  - {name: GSEC_15Y,     group: gsec,   shock: bp,  vol: 3.5,  lh_days: 10, source: SYNTHETIC, years: 15}
+  - {name: GSEC_20Y,     group: gsec,   shock: bp,  vol: 3.5,  lh_days: 10, source: SYNTHETIC, years: 20}
+  - {name: GSEC_30Y,     group: gsec,   shock: bp,  vol: 3.5,  lh_days: 10, source: SYNTHETIC, years: 30}
+  - {name: SPREAD_AAA,   group: spread, shock: bp,  vol: 1.5,  lh_days: 40, source: SYNTHETIC}
+  - {name: SPREAD_AA,    group: spread, shock: bp,  vol: 2.5,  lh_days: 40, source: SYNTHETIC}
+  - {name: FX_USD,       group: fx,     shock: pct, vol: 0.34, lh_days: 10, source: SYNTHETIC}
+  - {name: FX_EUR,       group: fx,     shock: pct, vol: 0.40, lh_days: 10, source: SYNTHETIC}
+  - {name: EQ_BANK_01,   group: equity, shock: pct, vol: 1.6,  lh_days: 10, source: SYNTHETIC}
+  - {name: EQ_IT_01,     group: equity, shock: pct, vol: 1.4,  lh_days: 10, source: SYNTHETIC}
+  - {name: EQ_FMCG_01,   group: equity, shock: pct, vol: 1.0,  lh_days: 10, source: SYNTHETIC}
+  - {name: EQ_AUTO_01,   group: equity, shock: pct, vol: 1.6,  lh_days: 10, source: SYNTHETIC}
+  - {name: EQ_PHARMA_01, group: equity, shock: pct, vol: 1.2,  lh_days: 10, source: SYNTHETIC}
+  - {name: EQ_ENERGY_01, group: equity, shock: pct, vol: 1.5,  lh_days: 10, source: SYNTHETIC}
+
+correlations:
+  gsec: {floor: 0.4, slope: 0.6, decay_per_year: 0.08}   # floor + slope x e^(-decay x gap in years)
+  within: {spread: 0.7, fx: 0.5, equity: 0.45}
+  cross:
+    - [gsec, spread, 0.2]
+    - [gsec, fx, 0.3]
+    - [gsec, equity, -0.2]
+    - [spread, fx, 0.2]
+    - [spread, equity, -0.3]
+    - [fx, equity, -0.3]
+
+# Student-t degrees of freedom (lower = fatter tails), and how the stress year differs.
+# stream: each file uses its own random stream under the same seed.
+normal:
+  stream: 1
+  degrees_of_freedom: 5
+  vol_multiplier: 1
+  within_class_move_to_1: 0.0
+  cross_class_multiplier: 1.0
+  cross_class_cap: 0.95
+stress:
+  stream: 2
+  degrees_of_freedom: 4
+  vol_multiplier: 3
+  within_class_move_to_1: 0.5      # halfway to 1
+  cross_class_multiplier: 1.5
+  cross_class_cap: 0.95

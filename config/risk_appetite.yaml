@@ -1,6 +1,6 @@
 # Risk appetite and limit framework.
-# Tier 2 and Tier 3 limit values live in config/limits.yaml (set in R1).
-# Tier 1 values stay TBD until R2 (VaR) and R4 (stress) produce those measures.
+# Limit values live in config/limits.yaml (sensitivities set in R1, VaR in R2).
+# The Tier 1 stress loss limit stays TBD until R4 (stress).
 source: SYNTHETIC
 appetite_statement: >
   The bank accepts market risk in its trading and AFS books only to support
@@ -8,13 +8,20 @@ appetite_statement: >
   Board, and will not let a severe but plausible stress loss exceed TBD% of
   Tier 1 capital.
 
+# Assumed Tier 1 capital and the VaR appetite rule (R2). Firm limit = 0.25% x 16,000 = INR 40 crore.
+tier_1_capital: {value: 16000, unit: INR crore, source: SYNTHETIC}
+var_appetite:
+  rule: Firm 1-day 99% VaR stays at or below 0.25% of Tier 1 capital
+  max_pct_of_tier_1: 0.25
+  desk_limits_max_pct_of_firm: 150      # desk VaR limits may add up to this much of the firm limit
+
 tiers:
   tier_1:
     description: Board-level appetite for the whole bank
     approved_by: Board of Directors
     monitored_by: Risk Management Committee of the Board (RMCB)
     limits:
-      - {measure: total_var_99_1d, unit: INR crore, value: TBD, owner: Chief Risk Officer}
+      - {measure: var_99_1d, unit: INR crore, value: 40, owner: Chief Risk Officer}      # config/limits.yaml L1-VAR
       - {measure: stress_loss, unit: INR crore, value: TBD, owner: Chief Risk Officer}
   tier_2:
     description: Treasury and desk limits
@@ -22,7 +29,7 @@ tiers:
     monitored_by: Market Risk (2nd line)
     limits_file: config/limits.yaml
     limits:
-      - {scope: Treasury, measure: var_99_1d, unit: INR crore, value: TBD until R2 (VaR), owner: Head of Treasury}
+      - {scope: each desk, measure: var_99_1d, unit: INR crore, value: see config/limits.yaml L2-VAR-*, owner: Desk head}
       - {scope: Rates,  measure: pv01, unit: INR lakh per bp, value: see config/limits.yaml L2-RATES, owner: Head of Rates}
       - {scope: Credit, measure: cs01, unit: INR lakh per bp, value: see config/limits.yaml L2-CREDIT, owner: Head of Credit Trading}
       - {scope: FX,     measure: net_open_position, unit: USD million, value: see config/limits.yaml L2-FX, owner: Head of FX}

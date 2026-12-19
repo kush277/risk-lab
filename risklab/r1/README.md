@@ -53,8 +53,9 @@ tests, so any drift in a number fails the build.
 | `config/hierarchy.yaml` | Used to check that every book named in a limit exists | SYNTHETIC |
 
 `config/risk_appetite.yaml` now points its Tier 2 and Tier 3 rows at
-`limits.yaml`. Tier 1 (bank-wide VaR and stress loss), the Treasury VaR limit
-and the monthly stop-loss stay TBD until R2.
+`limits.yaml`. The same file also holds R2's five VaR limits; R1 checks those
+rows but doesn't report them. The Tier 1 stress loss stays TBD until R4, and the
+monthly stop-loss until R3.
 
 ### limits.yaml rows
 
