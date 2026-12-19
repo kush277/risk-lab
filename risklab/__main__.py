@@ -1,6 +1,7 @@
 """Command-line entry point:  python -m risklab <module>
 
 Modules available: r0, r1, r2
+Dashboard data:    dashboard [--out <folder>]   (writes the dashboard's six data files)
 """
 from __future__ import annotations
 
@@ -22,6 +23,9 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "r2":
         from risklab.r2.report import main as r2_main
         return r2_main(rest)
+    if cmd == "dashboard":
+        from risklab.dashboard.export import main as dashboard_main
+        return dashboard_main(rest)
     print(f"Unknown module {argv[0]!r}. {__doc__.strip()}", file=sys.stderr)
     return 2
 
