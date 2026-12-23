@@ -220,6 +220,10 @@ Breach log: 2 row(s) for this date written to output/breach_log.csv (replaces on
   it understates fat tails and ignores convexity.
 - All volatilities, correlations and the stress year are assumptions, not
   market data.
+- The stress year strengthens hedges as well as risks: every correlation
+  between asset classes is multiplied by 1.5, including those that make FX
+  offset the other desks. So SVaR (₹99.52 cr) is probably too low. To be fixed
+  in R4.
 - Each day is drawn on its own, so the history has no trends (like a rupee
   walking 0.4% a day), no volatility clustering (big days following big days)
   and no liquidity gaps. It obeys the √10 rule by construction, so it can't
